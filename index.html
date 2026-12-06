@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rivermere Residences — 360° Interactive Virtual Tour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="top-nav" id="topNav">
+    <div class="brand" id="brandHome" title="Return to Exterior Overview">
+      <div class="brand-mark">R</div>
+      <div class="brand-text">
+        <span class="brand-name">RIVERMERE</span>
+        <span class="brand-sub">RESIDENCES</span>
+      </div>
+    </div>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <button class="nav-link active" data-section="overview">Overview</button>
+      <button class="nav-link" data-section="towers">Towers</button>
+      <button class="nav-link" data-section="residences">Residences</button>
+      <button class="nav-link" data-section="amenities">Amenities</button>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn-outline" id="scheduleBtn">Schedule Visit</button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       VIEW 1: EXTERIOR TOWER EXPLORER (360° PANORAMA + TOWERS)
+  ========================================================= -->
+  <main class="view active" id="exteriorView">
+    <div class="exterior-stage" id="exteriorStage">
+      <div class="exterior-canvas" id="exteriorCanvas">
+        <img
+          src="https://images.unsplash.com/photo-1762429648253-b8bc921c8b30?fm=jpg&q=85&w=2400&auto=format&fit=crop"
+          alt="Rivermere Residences — Luxury Waterfront Glass Towers"
+          class="exterior-img"
+          id="exteriorImg"
+          draggable="false"
+        />
+        <div class="exterior-vignette"></div>
+
+        <!-- Floating Tower Pins -->
+        <button class="tower-pin" data-tower="vista" style="left: 36%; top: 30%;">
+          <span class="pin-label">VISTA</span>
+          <span class="pin-dot"></span>
+          <span class="pin-stem"></span>
+        </button>
+
+        <button class="tower-pin active" data-tower="signature" style="left: 50%; top: 26%;">
+          <span class="pin-label">SIGNATURE</span>
+          <span class="pin-dot"></span>
+          <span class="pin-stem"></span>
+        </button>
+
+        <button class="tower-pin" data-tower="horizon" style="left: 65%; top: 28%;">
+          <span class="pin-label">HORIZON</span>
+          <span class="pin-dot"></span>
+          <span class="pin-stem"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Left Hero Panel -->
+    <section class="hero-panel">
+      <p class="eyebrow">RIVERMERE RESIDENCES</p>
+      <h1 class="hero-title">
+        Choose your tower.<br />
+        <span>Explore the view.</span>
+      </h1>
+      <p class="hero-desc">
+        Three distinct residential towers, each with its own character, panoramas, and collection of bespoke waterfront residences.
+      </p>
+
+      <div class="tower-selector" role="tablist" aria-label="Select Tower">
+        <button class="tower-btn" data-tower="vista" role="tab">
+          <span class="tower-icon">◈</span>
+          <span>Vista</span>
+        </button>
+        <button class="tower-btn active" data-tower="signature" role="tab">
+          <span class="tower-icon">◆</span>
+          <span>Signature</span>
+        </button>
+        <button class="tower-btn" data-tower="horizon" role="tab">
+          <span class="tower-icon">◇</span>
+          <span>Horizon</span>
+        </button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-val">3</span>
+          <span class="stat-lbl">Towers</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val">30</span>
+          <span class="stat-lbl">Floors</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val">280</span>
+          <span class="stat-lbl">Residences</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val">2028</span>
+          <span class="stat-lbl">Completion</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Floating Residence Card -->
+    <aside class="residence-card" id="residenceCard">
+      <div class="card-badge" id="cardTowerBadge">SIGNATURE TOWER</div>
+      <h2 class="card-level" id="cardLevel">Level 18</h2>
+      <p class="card-unit" id="cardUnit">Residence 18A · 3 Bed · 2,450 sq ft</p>
+      <p class="card-desc" id="cardDesc">
+        Corner sky residence featuring wrap-around river views, private foyer, and double-height living gallery.
+      </p>
+
+      <div class="level-pills" id="levelPills">
+        <button class="level-pill" data-level="12">Level 12</button>
+        <button class="level-pill active" data-level="18">Level 18</button>
+        <button class="level-pill" data-level="26">Level 26</button>
+      </div>
+
+      <button class="btn-gold full-width" id="takeTourBtn">
+        <span>Take the Tour</span>
+        <span class="arrow">→</span>
+      </button>
+    </aside>
+
+    <div class="bottom-hint">
+      Drag or move cursor to orbit &middot; Scroll to zoom &middot; Click any tower to explore
+    </div>
+  </main>
+
+  <!-- =========================================================
+       CINEMATIC FLY-THROUGH TRANSITION OVERLAY
+  ========================================================= -->
+  <div class="flythrough-overlay" id="flythroughOverlay" aria-hidden="true">
+    <div class="flythrough-glass"></div>
+    <div class="flythrough-label" id="flythroughLabel">Entering Signature Tower · Level 18</div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: TRUE 360° CONNECTED INTERIOR VIRTUAL TOUR
+  ========================================================= -->
+  <main class="view" id="interiorView">
+    <!-- Three.js 360° WebGL Stage -->
+    <div class="interior-stage" id="interiorStage">
+      <canvas id="panoCanvas"></canvas>
+
+      <!-- 3D-Projected Doorway Hotspots (Stay anchored in 360° space!) -->
+      <div class="hotspots-layer" id="hotspotsLayer"></div>
+
+      <!-- Click-to-Turn Side Zones (No keyboard needed: click left/right side to rotate 360°) -->
+      <button class="side-nav-zone left" id="sideZoneLeft" title="Click to rotate 360° left">
+        <span class="side-arrow">‹</span>
+        <span class="side-hint">Turn Left</span>
+      </button>
+
+      <button class="side-nav-zone right" id="sideZoneRight" title="Click to rotate 360° right">
+        <span class="side-hint">Turn Right</span>
+        <span class="side-arrow">›</span>
+      </button>
+    </div>
+
+    <!-- Top Center Room Indicator + 360° Compass -->
+    <div class="interior-top-hud">
+      <span class="hud-eyebrow" id="hudStatusLabel">WALKING TOUR &middot; 360° VIEW</span>
+      <h2 class="hud-room-name" id="hudRoomName">Living &amp; Dining</h2>
+      <div class="compass-bar">
+        <span id="compassDeg">0°</span>
+        <span class="compass-sep">&bull;</span>
+        <span id="compassDir">Facing North Skyline</span>
+      </div>
+    </div>
+
+    <!-- Bottom Left Residence Info -->
+    <div class="interior-bottom-left">
+      <span class="hud-meta" id="hudMeta">SIGNATURE &middot; LEVEL 18 &middot; SHOW RESIDENCE</span>
+      <h3 class="hud-residence-title" id="hudResidenceTitle">Residence 18A</h3>
+      <p class="hud-residence-specs" id="hudResidenceSpecs">3 Bedrooms &middot; 2,450 sq ft &middot; North &amp; East Views</p>
+    </div>
+
+    <!-- Bottom Right Live Connected Mini-Map -->
+    <div class="minimap-widget" id="minimapWidget" title="Click any connected room to walk there">
+      <div class="minimap-title">CONNECTED ROOMS</div>
+      <svg class="minimap-svg" viewBox="0 0 220 140">
+        <!-- Connection Lines -->
+        <line x1="60" y1="45" x2="120" y2="45" class="map-link" />
+        <line x1="60" y1="45" x2="120" y2="95" class="map-link" />
+        <line x1="120" y1="45" x2="120" y2="95" class="map-link" />
+        <line x1="120" y1="95" x2="175" y2="95" class="map-link" />
+        <line x1="175" y1="95" x2="175" y2="45" class="map-link" />
+
+        <!-- Clickable Room Nodes -->
+        <g class="map-node active" data-room="living" transform="translate(60,45)">
+          <circle r="18" fill="transparent" stroke="none" class="map-hit" />
+          <circle r="11" />
+          <text y="22">Living</text>
+        </g>
+        <g class="map-node" data-room="kitchen" transform="translate(120,45)">
+          <circle r="18" fill="transparent" stroke="none" class="map-hit" />
+          <circle r="10" />
+          <text y="-15">Kitchen</text>
+        </g>
+        <g class="map-node" data-room="hallway" transform="translate(120,95)">
+          <circle r="18" fill="transparent" stroke="none" class="map-hit" />
+          <circle r="10" />
+          <text y="22">Hallway</text>
+        </g>
+        <g class="map-node" data-room="bedroom" transform="translate(175,95)">
+          <circle r="18" fill="transparent" stroke="none" class="map-hit" />
+          <circle r="10" />
+          <text y="22">Bedroom</text>
+        </g>
+        <g class="map-node" data-room="bathroom" transform="translate(175,45)">
+          <circle r="18" fill="transparent" stroke="none" class="map-hit" />
+          <circle r="10" />
+          <text y="-15">Bath</text>
+        </g>
+
+        <!-- Live FOV Cone -->
+        <path id="mapFovCone" d="M0,0 L-12,-24 A26,26 0 0,1 12,-24 Z" transform="translate(60,45) rotate(0)" />
+      </svg>
+    </div>
+
+    <!-- Bottom Center Navigation Dock -->
+    <div class="interior-dock">
+      <button class="dock-btn exit-btn" id="backToTowersBtn" title="Return to Exterior Towers">
+        ← Towers
+      </button>
+      <div class="dock-divider"></div>
+      <div class="room-pills" id="roomPills">
+        <button class="room-pill active" data-room="living">Living &amp; Dining</button>
+        <button class="room-pill" data-room="kitchen">Kitchen</button>
+        <button class="room-pill" data-room="hallway">Hallway</button>
+        <button class="room-pill" data-room="bedroom">Master Bedroom</button>
+        <button class="room-pill" data-room="bathroom">Master Bath</button>
+      </div>
+      <div class="dock-divider"></div>
+      <button class="dock-btn" id="autoRotateBtn" title="Toggle 360° Auto-Rotate">
+        360° Spin
+      </button>
+    </div>
+
+    <div class="interior-hint">
+      Click anywhere on the floor or doorways to walk there &middot; Drag or click left/right side to look 360°
+    </div>
+  </main>
+
+  <!-- SCHEDULE VISIT MODAL -->
+  <div class="modal-backdrop" id="scheduleModal">
+    <div class="modal-card">
+      <button class="modal-close" id="closeScheduleBtn">&times;</button>
+      <p class="eyebrow">PRIVATE VIEWING</p>
+      <h2 class="modal-title">Schedule a Residence Tour</h2>
+      <p class="modal-sub">Experience Rivermere Residences in person with our private architectural concierge.</p>
+      <form id="scheduleForm" class="schedule-form">
+        <input type="text" placeholder="Full Name" required />
+        <input type="email" placeholder="Email Address" required />
+        <select id="modalTowerSelect">
+          <option value="Signature Tower — Level 18">Signature Tower — Level 18</option>
+          <option value="Vista Tower — Level 14">Vista Tower — Level 14</option>
+          <option value="Horizon Tower — Level 22">Horizon Tower — Level 22</option>
+        </select>
+        <button type="submit" class="btn-gold full-width">Confirm Private Viewing</button>
+      </form>
+      <div class="form-success" id="formSuccess">
+        Thank you. Our private concierge will confirm your appointment shortly.
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
